@@ -90,8 +90,8 @@ limit 10;
 
 
 \echo '\n-- 4.4 price increase 2025 (+4%): volume vs revenue by category'
--- like-for-like stores only
-select category_name,
+-- like-for-like stores only, last row = all categories
+select coalesce(category_name, 'TOTAL') as category_name,
        sum(quantity) filter (where order_date <  '2025-01-01') as units_2024,
        sum(quantity) filter (where order_date >= '2025-01-01') as units_2025,
        round(100 * (sum(quantity) filter (where order_date >= '2025-01-01')::numeric
@@ -100,5 +100,5 @@ select category_name,
                   / sum(revenue) filter (where order_date <  '2025-01-01') - 1), 1) as revenue_chg_pct
 from v_order_lines
 where store_id in (select store_id from stores where opened_on < '2024-01-01')
-group by 1
-order by units_chg_pct desc;
+group by rollup (category_name)
+order by category_name is null, units_chg_pct desc;

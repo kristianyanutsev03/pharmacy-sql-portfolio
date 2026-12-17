@@ -7,6 +7,8 @@ set search_path to pharmacy;
 
 \echo '\n-- 3.1 RFM segments'
 -- scores 1-5 with ntile, 5 = best. segment rules are my own simplification
+-- customer_id as tie-breaker, otherwise customers with equal values can land in a different
+-- bucket from run to run
 with rfm as (
     select customer_id,
            date '2025-12-31' - max(order_date) as recency_days,
@@ -17,9 +19,9 @@ with rfm as (
     group by 1
 ), scored as (
     select *,
-           ntile(5) over (order by recency_days desc) as r,
-           ntile(5) over (order by frequency)         as f,
-           ntile(5) over (order by monetary)          as m
+           ntile(5) over (order by recency_days desc, customer_id) as r,
+           ntile(5) over (order by frequency, customer_id)         as f,
+           ntile(5) over (order by monetary, customer_id)          as m
     from rfm
 )
 select case when r >= 4 and f >= 4 then '1 champions'
@@ -78,11 +80,13 @@ with baskets as (
     where not l.is_rx_order
     group by o.order_id, c.loyalty_tier
 )
-select shopper,
+select coalesce(shopper, 'all members') as shopper,
        count(*)                as orders,
        round(avg(basket), 2)   as avg_basket,
        round(percentile_cont(0.5) within group (order by basket)::numeric, 2) as median_basket,
        round(avg(lines), 2)    as avg_lines
 from baskets
-group by 1
+-- one row per tier + one extra row for all card holders together
+group by grouping sets ((shopper), (shopper <> 'anonymous'))
+having shopper is not null or bool_and(shopper <> 'anonymous')
 order by avg_basket desc;

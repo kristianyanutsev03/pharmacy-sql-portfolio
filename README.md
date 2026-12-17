@@ -62,10 +62,12 @@ zone bug in how I generated the timestamps.
 - Revenue was about €986k over the two years. Every store that was open for the full period grew in
   2025, from +3.7% (Stara Zagora) to +14.9% (Ruse). The two biggest stores (Sofia Center, Plovdiv Old
   Town) grew the least, around 4-5%.
-- Gross margin went from about 41.8% to 44.2% in January 2025 because of the 4% price increase. Volume
-  didn't drop after it: units were flat or up in 7 of 9 categories, only dermatology products went down
-  a bit (-2.3%).
-- 19 of the 36 products make 80% of revenue. The bottom 8 products make less than 5%.
+- Most of that growth is price, not volume: in the stores open both years revenue grew 6.7%, but units
+  sold only 1.9%. The rest comes from the 4% price increase in January 2025.
+- Gross margin went from about 41.8% to 44.2% in January 2025 because of the price increase. Volume
+  didn't drop after it: units went up in 7 of 9 categories, and the two that went down fell only a
+  little (dermatology -2.3%, musculo-skeletal -0.9%).
+- 19 of the 36 products make 80% of revenue. The bottom 8 products make only about 5%.
 
 ### Seasonality and operations
 
@@ -84,11 +86,12 @@ zone bug in how I generated the timestamps.
 ### Customers
 
 - RFM segmentation: the "champions" group is 24% of card holders but brings 52% of card holder revenue.
-  There are 481 "at risk" customers (used to buy often, nothing in the last ~3 months) who are worth a
+  There are 480 "at risk" customers (used to buy often, nothing in the last ~3 months) who are worth a
   win-back campaign.
 - 62-74% of new customers buy again in the next quarter.
-- Loyalty members don't spend much more per visit than anonymous shoppers (€14.00 vs €13.52 average
-  basket). The difference is in how often they come.
+- Loyalty members don't spend more per visit than anonymous shoppers: €13.67 vs €13.52 average basket
+  (OTC-only visits). Basic-tier members even spend a bit less (€12.88). The value of the card is in how
+  often people come back, not in bigger baskets.
 
 ### Pharmacy
 

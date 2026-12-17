@@ -154,10 +154,10 @@
 -- 3.1 RFM segments
     segment    | customers | avg_recency | avg_orders | avg_spend | pct_revenue 
 ---------------+-----------+-------------+------------+-----------+-------------
- 1 champions   |       676 |           9 |       34.9 |    493.37 |        51.9
- 2 loyal       |       546 |          24 |       17.2 |    244.34 |        20.7
+ 1 champions   |       679 |           9 |       34.8 |    492.07 |        51.9
+ 2 loyal       |       544 |          24 |       17.2 |    244.58 |        20.7
  3 new         |       275 |          10 |        4.4 |     62.54 |         2.7
- 4 at risk     |       481 |          98 |       14.5 |    216.07 |        16.2
+ 4 at risk     |       480 |          98 |       14.5 |    216.02 |        16.1
  5 hibernating |       861 |         111 |        4.3 |     64.02 |         8.6
 
 
@@ -175,12 +175,13 @@
 
 
 -- 3.3 basket size: loyalty tiers vs anonymous
-  shopper  | orders | avg_basket | median_basket | avg_lines 
------------+--------+------------+---------------+-----------
- silver    |  11751 |      14.00 |         11.13 |      1.72
- gold      |  10039 |      13.96 |         11.10 |      1.70
- anonymous |  25370 |      13.52 |         10.71 |      1.69
- basic     |   8704 |      12.88 |          9.57 |      1.63
+   shopper   | orders | avg_basket | median_basket | avg_lines 
+-------------+--------+------------+---------------+-----------
+ silver      |  11751 |      14.00 |         11.13 |      1.72
+ gold        |  10039 |      13.96 |         11.10 |      1.70
+ all members |  30494 |      13.67 |         10.71 |      1.69
+ anonymous   |  25370 |      13.52 |         10.71 |      1.69
+ basic       |   8704 |      12.88 |          9.57 |      1.63
 
 
 -- 4.1 adherence (PDC) for chronic medicines
@@ -235,4 +236,5 @@
  Anti-infectives (systemic)    |       2338 |       2363 |           1.1 |             5.6
  Musculo-skeletal system       |       7747 |       7677 |          -0.9 |             4.6
  Dermatologicals               |       5170 |       5050 |          -2.3 |             1.2
+ TOTAL                         |      66907 |      68155 |           1.9 |             6.7
 
