@@ -1,0 +1,15 @@
+PASS  every order has at least one line
+PASS  no Rx product sold without a prescription
+PASS  prescriptions valid on fill date and owned by the buyer
+PASS  all orders inside store opening and data period
+PASS  all orders inside opening hours
+PASS  no purchases before customer signup
+PASS  v_order_lines revenue reconciles with order_items
+PASS  mv_store_monthly_kpis matches v_order_lines
+PASS  OTC sale accepted and stock decremented (50 -> 47)
+PASS  Rx product rejected without prescription (Product 13 is prescription-only: order 70239 has no valid prescription)
+PASS  Rx product rejected with expired prescription
+PASS  overselling rejected (stock 2, requested 5)
+PASS  price change written to price_change_log
+PASS  price below cost rejected by CHECK constraint
+All tests passed.
