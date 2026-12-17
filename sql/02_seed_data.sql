@@ -1,17 +1,12 @@
--- =====================================================================
--- 02_seed.sql  —  Reproducible synthetic data (2024-01-01 .. 2025-12-31)
--- Pure SQL, no external files. setseed() makes every run identical.
--- Realistic patterns are built in on purpose so the analysis has
--- something to find: winter cold & flu season, a summer tourist peak in
--- coastal cities, weekend dips, two new stores, a 4 % price rise in 2025,
--- and a group of chronic patients with good and poor refill adherence.
--- =====================================================================
+-- generates the dataset (Jan 2024 - Dec 2025)
+-- there's no public pharmacy sales data at order level, so I simulate it. setseed() keeps it
+-- identical on every run. Patterns I built in on purpose: flu season, summer on the coast,
+-- weekends, 2 new stores, +4% prices in 2025, chronic patients with good/poor adherence
+
 SET search_path TO pharmacy;
 SELECT setseed(0.42);
 
--- ---------------------------------------------------------------------
 -- Dimensions
--- ---------------------------------------------------------------------
 INSERT INTO regions (region_name) VALUES
     ('South-West'), ('South-Central'), ('North-East'), ('South-East');
 
@@ -168,9 +163,7 @@ SELECT 'Dr. ' || n.male[1 + floor(random() * 20)::int] || ' ' || n.last[1 + floo
               'Cardiology','Endocrinology','Psychiatry','Pulmonology','Neurology'])[1 + (i % 10)]
 FROM generate_series(21, 40) i CROSS JOIN names n;
 
--- ---------------------------------------------------------------------
 -- Order plan (built in a temp table first so ids can be pre-assigned)
--- ---------------------------------------------------------------------
 -- Customers per city ordered by sign-up date: the first n of the array are
 -- exactly the customers who had joined by a given day.
 CREATE TEMP TABLE city_customers AS
@@ -264,9 +257,7 @@ SET doctor_id = (SELECT d.doctor_id FROM doctors d JOIN rx_specialties rs ON d.s
                   ORDER BY random() LIMIT 1)
 WHERE pl.is_rx AND pl.doctor_id IS NULL;
 
--- ---------------------------------------------------------------------
 -- Facts
--- ---------------------------------------------------------------------
 INSERT INTO prescriptions (prescription_id, customer_id, doctor_id, issued_on, valid_until)
 SELECT order_id, customer_id, doctor_id, issued_on, issued_on + 30   -- valid for 30 days
 FROM (SELECT *, (ordered_at AT TIME ZONE 'Europe/Sofia')::date - floor(random() * 8)::int AS issued_on

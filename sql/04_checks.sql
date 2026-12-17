@@ -1,14 +1,10 @@
--- =====================================================================
--- 05_tests.sql  —  Data-quality checks and business-rule tests.
--- Every check raises an exception on failure, so a clean run = all passed.
--- Everything runs inside a transaction that is rolled back: no side effects.
--- =====================================================================
+-- sanity checks on the data + tests for the triggers
+-- each check raises an error if it fails. runs in a transaction that gets rolled back
+
 SET search_path TO pharmacy;
 BEGIN;
 
--- ---------------------------------------------------------------------
 -- 1. Data-quality checks on the loaded data
--- ---------------------------------------------------------------------
 DO $$
 DECLARE
     n bigint;
@@ -67,9 +63,7 @@ BEGIN
     RAISE NOTICE 'PASS  mv_store_monthly_kpis matches v_order_lines';
 END $$;
 
--- ---------------------------------------------------------------------
 -- 2. Trigger tests (each failing insert is caught; the rest is rolled back)
--- ---------------------------------------------------------------------
 DO $$
 DECLARE
     v_order   integer;

@@ -1,14 +1,11 @@
--- =====================================================================
--- 03_objects.sql  —  Views, materialized view, functions, procedure,
--- triggers. Created after the seed so the bulk load is not slowed down.
--- =====================================================================
+-- views, functions and triggers
+-- created after loading the data so the triggers don't run on the bulk insert
+
 SET search_path TO pharmacy;
 
--- ---------------------------------------------------------------------
 -- View: one row per order line with revenue, cost and margin.
 -- Every analysis query builds on this, so the revenue formula lives in
 -- exactly one place.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_order_lines AS
 SELECT o.order_id,
        o.ordered_at,
@@ -35,10 +32,8 @@ JOIN products   p  USING (product_id)
 JOIN categories c  USING (category_id)
 JOIN stores     s  ON s.store_id = o.store_id;
 
--- ---------------------------------------------------------------------
 -- Materialized view: monthly KPIs per store, for dashboards.
 -- Refresh with:  REFRESH MATERIALIZED VIEW CONCURRENTLY mv_store_monthly_kpis;
--- ---------------------------------------------------------------------
 DROP MATERIALIZED VIEW IF EXISTS mv_store_monthly_kpis;
 CREATE MATERIALIZED VIEW mv_store_monthly_kpis AS
 SELECT store_id,
@@ -54,10 +49,8 @@ GROUP BY store_id, store_name, date_trunc('month', order_date);
 
 CREATE UNIQUE INDEX ON mv_store_monthly_kpis (store_id, month);   -- needed for CONCURRENTLY
 
--- ---------------------------------------------------------------------
 -- Function: customer lifetime summary (set-returning, SQL language)
 --   SELECT * FROM fn_customer_summary(42);
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_customer_summary(p_customer_id integer)
 RETURNS TABLE (customer_id integer, full_name text, orders bigint, revenue numeric,
                first_order date, last_order date, favourite_category text)
@@ -79,10 +72,8 @@ $$
     GROUP BY c.customer_id, c.first_name, c.last_name;
 $$;
 
--- ---------------------------------------------------------------------
 -- Procedure: recompute loyalty tiers from trailing-12-month spend.
 --   CALL sp_refresh_loyalty_tiers(date '2025-12-31');
--- ---------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE sp_refresh_loyalty_tiers(p_as_of date DEFAULT current_date)
 LANGUAGE plpgsql
 SET search_path = pharmacy AS
@@ -117,10 +108,8 @@ BEGIN
 END;
 $$;
 
--- ---------------------------------------------------------------------
 -- Trigger 1: a prescription-only medicine can only be sold on an order
 -- that carries a prescription valid on the day of sale.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_check_prescription() RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pharmacy AS
@@ -153,9 +142,7 @@ CREATE OR REPLACE TRIGGER order_items_check_prescription
 BEFORE INSERT OR UPDATE OF product_id ON order_items
 FOR EACH ROW EXECUTE FUNCTION trg_check_prescription();
 
--- ---------------------------------------------------------------------
 -- Trigger 2: selling an item decrements store stock; overselling fails.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_decrement_inventory() RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pharmacy AS
@@ -184,9 +171,7 @@ CREATE OR REPLACE TRIGGER order_items_decrement_inventory
 AFTER INSERT ON order_items
 FOR EACH ROW EXECUTE FUNCTION trg_decrement_inventory();
 
--- ---------------------------------------------------------------------
 -- Trigger 3: audit every list-price change.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_log_price_change() RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pharmacy AS
