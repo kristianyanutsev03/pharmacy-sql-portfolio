@@ -7,7 +7,8 @@ BEGIN;
 -- 1. Data-quality checks on the loaded data
 DO $$
 DECLARE
-    n bigint;
+    n    bigint;
+    diff numeric;   -- revenue differences are decimals, an integer would round 0.4 down to 0
 BEGIN
     -- every order has at least one line
     SELECT count(*) INTO n FROM orders o
@@ -52,14 +53,14 @@ BEGIN
     -- revenue reconciles: view total = raw table total
     SELECT abs((SELECT sum(revenue) FROM v_order_lines)
              - (SELECT sum(round(quantity * unit_price * (1 - discount_pct / 100), 2)) FROM order_items))
-      INTO n;
-    IF n > 0 THEN RAISE EXCEPTION 'FAIL: view revenue does not reconcile'; END IF;
+      INTO diff;
+    IF diff > 0 THEN RAISE EXCEPTION 'FAIL: view revenue differs by %', diff; END IF;
     RAISE NOTICE 'PASS  v_order_lines revenue reconciles with order_items';
 
     -- materialized view matches the view
     SELECT abs((SELECT sum(revenue) FROM mv_store_monthly_kpis) - (SELECT sum(revenue) FROM v_order_lines))
-      INTO n;
-    IF n > 0 THEN RAISE EXCEPTION 'FAIL: materialized view is stale'; END IF;
+      INTO diff;
+    IF diff > 0 THEN RAISE EXCEPTION 'FAIL: materialized view is stale (differs by %)', diff; END IF;
     RAISE NOTICE 'PASS  mv_store_monthly_kpis matches v_order_lines';
 END $$;
 

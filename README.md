@@ -8,7 +8,7 @@ is, which customers matter, and whether chronic patients refill their medicines 
 I picked a pharmacy because I'm interested in healthcare data and wanted a project where domain
 knowledge matters too, for example in the medication adherence (PDC) part.
 
-**About the data:** I couldn't find public order-level pharmacy sales data, so the dataset is simulated
+About the data: I couldn't find public order-level pharmacy sales data, so the dataset is simulated
 in SQL (`sql/02_seed_data.sql`). I added patterns on purpose (flu season, tourist season on the coast,
 a price increase, patients who stop refilling) so I could check whether my queries pick them up.
 Stores, suppliers and people are made up.
@@ -61,9 +61,9 @@ zone bug in how I generated the timestamps.
 
 - Revenue was about €986k over the two years. Every store that was open for the full period grew in
   2025, from +3.7% (Stara Zagora) to +14.9% (Ruse). The two biggest stores (Sofia Center, Plovdiv Old
-  Town) grew the least, around 4-5%.
+  Town) are in the bottom half, at +4.1% and +5.4%.
 - Most of that growth is price, not volume: in the stores open both years revenue grew 6.7%, but units
-  sold only 1.9%. The rest comes from the 4% price increase in January 2025.
+  sold only 1.9%. Most of the difference is the 4% price increase in January 2025.
 - Gross margin went from about 41.8% to 44.2% in January 2025 because of the price increase. Volume
   didn't drop after it: units went up in 7 of 9 categories, and the two that went down fell only a
   little (dermatology -2.3%, musculo-skeletal -0.9%).
@@ -97,12 +97,12 @@ zone bug in how I generated the timestamps.
 
 ![adherence](images/adherence.png)
 
-- **Adherence:** I measured PDC (proportion of days covered) for 443 patients on chronic medicines. The
-  average is 74% and only 56% of the patients reach the usual 80% cut-off. The query gives a list of
-  196 patients the pharmacists could contact.
-- **Cross-selling:** antibiotics and probiotics are bought together about 7 times more often than you
-  would expect by chance (lift ≈ 7). This is the strongest pair in the data and fits what pharmacists
-  normally recommend, so it could become a standard prompt at the till.
+- Adherence: I measured PDC (proportion of days covered) for 443 patients on chronic medicines. The
+  average is 74% and only 56% of the patients reach the usual 80% cut-off. The other 196 patients are
+  a group the pharmacists could contact about refills.
+- Cross-selling: antibiotics and probiotics are bought together about 7 times more often than you
+  would expect by chance (lift around 7). This is the strongest pair in the data and fits what
+  pharmacists normally recommend, so it could become a standard prompt at the till.
 - GPs write about 63% of the prescriptions, mostly antibiotics. Pulmonologists are second.
 
 ## How to run
@@ -114,7 +114,7 @@ createdb pharmacy_portfolio
 psql -d pharmacy_portfolio -f run_all.sql
 ```
 
-This builds everything and runs the checks and all the queries (takes about 10 seconds). The output I
+This builds everything and runs the checks and all the queries (takes 10-20 seconds). The output I
 got is in `results/`. The charts are made with `python scripts/make_charts.py` (pandas + matplotlib).
 
 ```
